@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaturvedi Clinic | Voice Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#eef5fa;color:#19334a;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.card{
+ max-width:440px;margin:30px auto;background:white;
+ border-radius:24px;padding:25px;
+ box-shadow:0 10px 35px #b6cbd9;
+ text-align:center;
+}
+.logo{font-size:45px}
+h1{font-size:24px;margin:12px 0 5px}
+.sub{color:#71869a;font-size:14px}
+.status{color:#16875b;font-size:13px;margin:20px}
+.mic{
+ width:100px;height:100px;border:0;border-radius:50%;
+ background:#087eaa;color:white;font-size:38px;
+ margin:12px;cursor:pointer;
+ box-shadow:0 5px 20px #a9d7e8;
+}
+.mic:active{transform:scale(.95)}
+#answer{
+ background:#edf6fa;border-radius:15px;
+ padding:18px;min-height:100px;text-align:left;
+ line-height:1.6;margin:20px 0;
+}
+input{
+ width:100%;padding:14px;border:1px solid #cbd9e2;
+ border-radius:12px;margin:8px 0;font-size:15px;
+}
+button.action{
+ width:100%;padding:14px;border:0;border-radius:12px;
+ background:#087eaa;color:white;font-size:15px;
+ margin-top:8px;
+}
+small{color:#71869a}
+</style>
+</head>
+<body>
+<div class="card">
+ <div class="logo">🏥</div>
+ <h1>Chaturvedi Clinic</h1>
+ <div class="sub">AI Receptionist | Hindi & English</div>
+
+ <div class="status" id="status">● Assistant Ready</div>
+
+ <p>नमस्ते! मैं आपकी Clinic Voice Assistant हूँ।</p>
+ <p>मुझसे बोलकर सवाल पूछिए।</p>
+
+ <button class="mic" onclick="listen()">🎙️</button>
+ <p><b>Tap to Speak</b></p>
+
+ <div id="answer">
+ नमस्ते! मैं आपकी कैसे मदद कर सकती हूँ?
+ </div>
+
+ <input id="question" placeholder="Type your question here...">
+ <button class="action" onclick="ask()">Send Message</button>
+
+ <hr style="border:0;border-top:1px solid #eee;margin:25px 0">
+
+ <h3>Appointment Enquiry</h3>
+ <input id="patient" placeholder="Patient Name">
+ <input id="phone" type="tel" placeholder="Mobile Number">
+ <input id="reason" placeholder="Appointment purpose">
+ <button class="action" onclick="booking()">Send Appointment Enquiry</button>
+
+ <p><small>Demo Assistant | Please confirm clinic details before use.</small></p>
+</div>
+
+<script>
+function reply(q){
+ q=q.toLowerCase();
+ if(q.includes("hello") || q.includes("नमस्ते") || q.includes("हेलो"))
+ return "नमस्ते! Chaturvedi Clinic में आपका स्वागत है। मैं आपकी क्या मदद कर सकती हूँ?";
+
+ if(q.includes("time") || q.includes("समय") || q.includes("कब खुल"))
+ return "क्लिनिक की सही टाइमिंग जानने के लिए कृपया क्लिनिक से संपर्क करें।";
+
+ if(q.includes("address") || q.includes("location") || q.includes("पता"))
+ return "क्लिनिक का सही पता जानने के लिए कृपया क्लिनिक से संपर्क करें।";
+
+ if(q.includes("appointment") || q.includes("अपॉइंटमेंट") || q.includes("बुक"))
+ return "आप नीचे दिए गए Appointment Enquiry फॉर्म में अपना नाम और मोबाइल नंबर भर सकते हैं।";
+
+ if(q.includes("doctor") || q.includes("डॉक्टर"))
+ return "डॉक्टर की उपलब्धता जानने के लिए क्लिनिक से संपर्क करें।";
+
+ if(q.includes("fee") || q.includes("फीस") || q.includes("charges"))
+ return "Consultation fees की जानकारी के लिए कृपया क्लिनिक से पुष्टि करें।";
+
+ if(q.includes("thank") || q.includes("धन्यवाद"))
+ return "आपका स्वागत है! आपका दिन शुभ हो।";
+
+ return "माफ कीजिए, मैं यह जानकारी अभी नहीं जानती। कृपया क्लिनिक से संपर्क करें।";
+}
+
+function speak(text){
+ let speech=new SpeechSynthesisUtterance(text);
+ speech.lang="hi-IN";
+ speech.rate=0.95;
+ speechSynthesis.cancel();
+ speechSynthesis.speak(speech);
+}
+
+function show(text){
+ document.getElementById("answer").innerText=text;
+ speak(text);
+}
+
+function ask(){
+ let q=document.getElementById("question").value.trim();
+ if(!q)return;
+ show(reply(q));
+ document.getElementById("question").value="";
+}
+
+function listen(){
+ const SR=window.SpeechRecognition || window.webkitSpeechRecognition;
+ if(!SR){
+ alert("Voice recognition supported nahi hai. Chrome browser me try karein ya text box use karein.");
+ return;
+ }
+ const rec=new SR();
+ rec.lang="hi-IN";
+ rec.interimResults=false;
+ document.getElementById("status").innerText="● Listening...";
+ rec.onresult=function(e){
+ let q=e.results[0][0].transcript;
+ document.getElementById("status").innerText="● Answering...";
+ show(reply(q));
+ };
+ rec.onerror=function(){
+ document.getElementById("status").innerText="● Please try again";
+ };
+ rec.onend=function(){
+ document.getElementById("status").innerText="● Assistant Ready";
+ };
+ rec.start();
+}
+
+function booking(){
+ let name=document.getElementById("patient").value.trim();
+ let phone=document.getElementById("phone").value.trim();
+ let reason=document.getElementById("reason").value.trim();
+ if(!name || !phone || !reason){
+ alert("Please fill all appointment details.");
+ return;
+ }
+ let message="Appointment enquiry for Chaturvedi Clinic%0AName: "+
+ encodeURIComponent(name)+"%0APhone: "+
+ encodeURIComponent(phone)+"%0APurpose: "+
+ encodeURIComponent(reason);
+ show("आपकी enquiry तैयार है। इसे क्लिनिक को भेजने के लिए WhatsApp की सुविधा जोड़नी होगी।");
+}
+</script>
+</body>
+  </html>
+  
