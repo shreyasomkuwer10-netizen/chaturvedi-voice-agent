@@ -148,21 +148,33 @@ function listen(){
  rec.start();
 }
 
+
 function booking(){
  let name=document.getElementById("patient").value.trim();
  let phone=document.getElementById("phone").value.trim();
  let reason=document.getElementById("reason").value.trim();
+
  if(!name || !phone || !reason){
- alert("Please fill all appointment details.");
- return;
+   alert("Please fill all appointment details.");
+   return;
  }
- let message="Appointment enquiry for Chaturvedi Clinic%0AName: "+
- encodeURIComponent(name)+"%0APhone: "+
- encodeURIComponent(phone)+"%0APurpose: "+
- encodeURIComponent(reason);
- show("आपकी enquiry तैयार है। इसे क्लिनिक को भेजने के लिए WhatsApp की सुविधा जोड़नी होगी।");
-}
-</script>
-</body>
-  </html>
-  
+
+ if(!/^[0-9]{10}$/.test(phone)){
+   alert("Please enter a valid 10 digit mobile number.");
+   return;
+ }
+
+ const clinicWhatsApp = "918839315742";
+
+ const message =
+ "Hello Chaturvedi Clinic,%0A"+
+ "Appointment Enquiry:%0A"+
+ "Patient Name: "+encodeURIComponent(name)+"%0A"+
+ "Mobile: "+encodeURIComponent(phone)+"%0A"+
+ "Purpose: "+encodeURIComponent(reason);
+
+ const url = "https://wa.me/"+clinicWhatsApp+"?text="+message;
+
+ window.open(url,"_blank");
+ }
+ 
